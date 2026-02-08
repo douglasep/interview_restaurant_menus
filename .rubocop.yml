@@ -1,0 +1,27 @@
+inherit_gem:
+  rubocop-rails-omakase: rubocop.yml
+
+# ----------------------------
+
+Metrics/MethodLength:
+  Max: 15
+  Exclude:
+    - app/controllers/**/*
+
+Metrics/AbcSize:
+  Max: 17
+  Exclude:
+    - app/controllers/**/*
+
+Metrics/ParameterLists:
+  Max: 4
+
+Metrics/ClassLength:
+  Max: 150
+  Exclude:
+    - app/controllers/**/*
+
+# ----------------------------
+
+Style/Documentation:
+  Enabled: false
