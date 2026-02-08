@@ -6,17 +6,15 @@ RSpec.describe "Menus", type: :request do
 
   before { create_menus }
 
-  include_examples "simple pagination", :menu
-
   describe "GET /menus" do
     it "returns a list of menus" do
       get "/menus"
 
-      json = JSON.parse(response.body)
+      data = JSON.parse(response.body)
 
       aggregate_failures "response structure" do
         expect(response).to have_http_status(:success)
-        expect(json["data"].length).to eq(3)
+        expect(data.length).to eq(3)
       end
     end
 
@@ -25,15 +23,15 @@ RSpec.describe "Menus", type: :request do
 
       get "/menus"
 
-      json = JSON.parse(response.body)
-      expect(json["data"]).to be_empty
+      data = JSON.parse(response.body)
+      expect(data).to be_empty
     end
 
     it "returns menu id and name" do
       get "/menus"
 
-      json = JSON.parse(response.body)
-      returned_menu = json["data"].first
+      data = JSON.parse(response.body)
+      returned_menu = data.first
 
       aggregate_failures "menu attributes" do
         expect(returned_menu["id"]).to eq(menu.id)
@@ -52,9 +50,9 @@ RSpec.describe "Menus", type: :request do
     it "returns the menu with its attributes" do
       get "/menus/#{menu.id}"
 
-      json = JSON.parse(response.body)
-      expect(json["id"]).to eq(menu.id)
-      expect(json["name"]).to eq(menu.name)
+      data = JSON.parse(response.body)
+      expect(data["id"]).to eq(menu.id)
+      expect(data["name"]).to eq(menu.name)
     end
 
     it "returns 404 for non-existent menu" do
