@@ -248,4 +248,56 @@ Returns all items on a given menu (resolved through `menu_entries`). Responds wi
 - **Defense-in-depth validation** - Uniqueness constraints are enforced at both the model and database level.
 
 
+## Level 3: Menu Import Tool
+### What I Built
 
+- `MenuEntry` responsability expanded to include `price`, allowing the same `MenuItem` to have different prices on different `Menu`s.
+
+### Data Model
+
+**restaurants**
+
+| Column       | Type       | Constraints |
+|--------------|------------|-------------|
+| `id`         | `bigint`   | Primary key |
+| `name`       | `string`   | Not null    |
+| `created_at` | `datetime` | Not null    |
+| `updated_at` | `datetime` | Not null    |
+
+**menus**
+
+| Column          | Type       | Constraints                          |
+|-----------------|------------|--------------------------------------|
+| `id`            | `bigint`   | Primary key                          |
+| `name`          | `string`   | Not null                             |
+| `restaurant_id` | `bigint`   | Not null, FK → restaurants, indexed  |
+| `created_at`    | `datetime` | Not null                             |
+| `updated_at`    | `datetime` | Not null                             |
+
+**menu_items**
+
+| Column          | Type            | Constraints                                          |
+|-----------------|-----------------|------------------------------------------------------|
+| `id`            | `bigint`        | Primary key                                          |
+| `name`          | `string`        | Not null, unique per restaurant                      |
+| `restaurant_id` | `bigint`        | Not null, FK → restaurants, indexed                  |
+| `created_at`    | `datetime`      | Not null                                             |
+| `updated_at`    | `datetime`      | Not null                                             |
+
+**menu_entries** (join table)
+
+| Column         | Type            | Constraints                                                  |
+|----------------|-----------------|--------------------------------------------------------------|
+| `id`           | `bigint`        | Primary key                                                  |
+| `menu_id`      | `bigint`        | Not null, FK → menus, indexed                                |
+| `menu_item_id` | `bigint`        | Not null, FK → menu_items, indexed                           |
+| `price`        | `decimal(10,2)` | Not null, >= 0                                               |
+| `created_at`   | `datetime`      | Not null                                                     |
+| `updated_at`   | `datetime`      | Not null                                                     |
+
+Unique index on `[menu_id, menu_item_id]` prevents duplicate items on the same menu.
+
+### Key Decisions
+- **Domain namin (MenuItem vs Dish)** - During this level, it became clear that MenuItem is somewhat overloaded as a domain concept. In practice, it represents a canonical dish offered by a restaurant (e.g. “Burger”), which can appear on multiple menus at different prices. A name like *Dish* or *MenuDish* might better reflect this responsibility.
+I chose not to rename the model to avoid unnecessary churn and to stay aligned with the assignment’s terminology, but in a real codebase I would validate the domain language with the team and consider renaming for clarity.
+- **Pricing** - Price is stored on `MenuEntry`, not on `MenuItem`. This allows the same dish to be priced differently across menus (e.g. lunch vs dinner)
