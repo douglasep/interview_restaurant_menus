@@ -13,6 +13,22 @@ I focused on keeping the code clean, tested, and easy to extend for future level
 - Ruby 3.3.10
 - PostgreSQL
 
+## Tech Stack
+
+| Concern         | Library / Tool               |
+|-----------------|------------------------------|
+| Framework       | Rails 8.1.2 (API-only)       |
+| Language        | Ruby 3.3.10                  |
+| Database        | PostgreSQL                   |
+| Testing         | RSpec, FactoryBot, Faker     |
+| Deployment      | Docker, Kamal                |
+
+
+### Test Coverage
+
+- **Model specs** — for validations, associations and future domain specifics.
+- **Request specs** — verifies response structure, attributes, empty states, and basic error handling.
+
 ### Setup
 
 ```bash
@@ -30,7 +46,6 @@ bin/rails server   # http://localhost:3000
 ```bash
 bundle exec rspec
 ```
-
 ---
 
 ## Level 1: Menus with many MenuItems
@@ -73,12 +88,10 @@ bundle exec rspec
 Returns a simple list of menus.
 
 ```json
-{
-  [
-    { "id": 1, "name": "lunch" },
-    { "id": 2, "name": "dinner" }
-  ]
-}
+[
+  { "id": 1, "name": "lunch" },
+  { "id": 2, "name": "dinner" }
+]
 ```
 
 #### `GET /menus/:id`
@@ -100,18 +113,10 @@ Returns all items for a given menu. Responds with `404` if the menu does not exi
 ]
 ```
 
-### Test Coverage
-
-- **Model specs** — for validations, associations and future domain specifics.
-- **Request specs** — verifies response structure, attributes, empty states, and basic error handling.
-
 ### Key Decisions
 
-- **API-only Rails** — no view layer overhead; this is purely a JSON service.
-- **RSpec + FactoryBot + Faker** — provides expressive data-driven tests.
-- **DatabaseCleaner** — ensures a clean slate between specs for reliable isolated tests.
-- **Shoulda Matchers** — keeps model validations specs simple and readable.
-- **Select-only queries** — controller queries explicitly select attributes, avoiding over-fetching columns.
+- **Select-only queries** - Controllers explicitly select required attributes to avoid over fetching and keep responses stable.
+- **Scoped Menu Items** - Menu items are accessed via `/menus/:menu_id/menu_items`, reflecting that they only exist in the context of a menu at this level.
 
 ---
 
@@ -120,8 +125,8 @@ Returns all items for a given menu. Responds with `404` if the menu does not exi
 ### What I Built
 
 - A `Restaurant` model with a `name` attribute (validated for presence, non-null at the DB level).
-- `Menu` and `MenuItem` both belong to `Restaurant`.
-- A `MenuEntry` join model enabling a many-to-many relationship between `Menu` and `MenuItem` — a `MenuItem` can appear on multiple `Menu`s within the same `Restaurant`.
+- `Menu` and `MenuItem` both belongs to `Restaurant`.
+- A `MenuEntry` join model enabling a many-to-many relationship between `Menu` and `MenuItem`. A `MenuItem` can appear on multiple `Menu` within the same `Restaurant`.
 - `MenuItem` names are unique per restaurant (validated at model and DB level via a unique index on `[restaurant_id, name]`).
 - `MenuEntry` enforces uniqueness of a `MenuItem` on a given `Menu` (unique index on `[menu_id, menu_item_id]`).
 - Read-only endpoints: list restaurants, show a restaurant, list menus, show a menu, and list a menu's items.
@@ -144,7 +149,7 @@ Returns all items for a given menu. Responds with `404` if the menu does not exi
 |-----------------|------------|--------------------------------------|
 | `id`            | `bigint`   | Primary key                          |
 | `name`          | `string`   | Not null                             |
-| `restaurant_id` | `bigint`  | Not null, FK → restaurants, indexed  |
+| `restaurant_id` | `bigint`   | Not null, FK → restaurants, indexed  |
 | `created_at`    | `datetime` | Not null                             |
 | `updated_at`    | `datetime` | Not null                             |
 
@@ -155,7 +160,7 @@ Returns all items for a given menu. Responds with `404` if the menu does not exi
 | `id`            | `bigint`        | Primary key                                          |
 | `name`          | `string`        | Not null, unique per restaurant                      |
 | `price`         | `decimal(10,2)` | Not null, >= 0                                       |
-| `restaurant_id` | `bigint`       | Not null, FK → restaurants, indexed                  |
+| `restaurant_id` | `bigint`        | Not null, FK → restaurants, indexed                  |
 | `created_at`    | `datetime`      | Not null                                             |
 | `updated_at`    | `datetime`      | Not null                                             |
 
@@ -201,6 +206,12 @@ Returns a single restaurant. Responds with `404` if it does not exist.
 
 #### `GET /menus`
 
+```yaml
+  parameters:
+    optional: 
+      - restaurant_id
+```
+
 Returns a list of menus.
 
 ```json
@@ -215,7 +226,7 @@ Returns a list of menus.
 Returns a single menu. Responds with `404` if it does not exist.
 
 ```json
-{ "id": 1, "name": "lunch" }
+{ "id": 1, "name": "lunch", "restaurant_id": 1 }
 ```
 
 #### `GET /menus/:menu_id/menu_items`
@@ -224,17 +235,17 @@ Returns all items on a given menu (resolved through `menu_entries`). Responds wi
 
 ```json
 [
-  { "id": 1, "name": "Burger", "price": "9.0" },
-  { "id": 2, "name": "Small Salad", "price": "5.0" }
+  { "id": 1, "name": "Burger", "price": "9.0", "restaurant_id": 1 },
+  { "id": 2, "name": "Small Salad", "price": "5.0", "restaurant_id": 1 }
 ]
 ```
 
-## Tech Stack
+### Key Decisions
 
-| Concern         | Library / Tool               |
-|-----------------|------------------------------|
-| Framework       | Rails 8.1.2 (API-only)       |
-| Language        | Ruby 3.3.10                  |
-| Database        | PostgreSQL                   |
-| Testing         | RSpec, FactoryBot, Faker     |
-| Deployment      | Docker, Kamal                |
+- **Restaurant as ownership boundary** - Both menus and menu items belong to a restaurant, enabling reuse across menus while enforcing restaurant scoped uniqueness.
+- **MenuEntry join model** - A dedicated join model represents an item appearing on a menu, allowing many-to-many relationships without leaking implementation details into the API.
+- **RESTful routing with limited nesting** - Routes are kept readable by nesting only where the relationship is semantically meaningful (`/menus/:menu_id/menu_items`).
+- **Defense-in-depth validation** - Uniqueness constraints are enforced at both the model and database level.
+
+
+
