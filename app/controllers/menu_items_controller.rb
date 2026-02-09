@@ -10,6 +10,6 @@ class MenuItemsController < ApplicationController
   private
 
   def set_menu
-    @menu = Menu.find(params[:menu_id])
+    @menu = Menu.select(:id).find(params[:menu_id])
   end
 end

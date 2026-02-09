@@ -2,7 +2,11 @@ require 'rails_helper'
 
 RSpec.describe "MenuItems", type: :request do
   let!(:create_menu) { create(:menu) }
-  let!(:create_menu_items) { create_list(:menu_item, 3, menu: create_menu) }
+  let!(:create_menu_items) do
+    create_list(:menu_item, 3, restaurant: create_menu.restaurant).each do |item|
+      create(:menu_entry, menu: create_menu, menu_item: item)
+    end
+  end
 
   let(:menu) { create_menu }
   let(:menu_item) { create_menu_items.first }
@@ -22,6 +26,7 @@ RSpec.describe "MenuItems", type: :request do
     end
 
     it "returns empty list when no menu items exist" do
+      MenuEntry.delete_all
       MenuItem.delete_all
 
       get "/menus/#{menu.id}/menu_items"
