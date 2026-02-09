@@ -10,7 +10,7 @@ I focused on keeping the code clean, tested, and easy to extend for future level
 
 ### Prerequisites
 
-- Ruby 3.3.10
+- Ruby 3.3.4
 - PostgreSQL
 
 ## Tech Stack
@@ -18,7 +18,7 @@ I focused on keeping the code clean, tested, and easy to extend for future level
 | Concern         | Library / Tool               |
 |-----------------|------------------------------|
 | Framework       | Rails 8.1.2 (API-only)       |
-| Language        | Ruby 3.3.10                  |
+| Language        | Ruby 3.3.4                   |
 | Database        | PostgreSQL                   |
 | Testing         | RSpec, FactoryBot, Faker     |
 | Deployment      | Docker, Kamal                |
