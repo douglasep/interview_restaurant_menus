@@ -253,6 +253,7 @@ Returns all items on a given menu (resolved through `menu_entries`). Responds wi
 
 - `MenuEntry` responsability expanded to include `price`, allowing the same `MenuItem` to have different prices on different `Menu`s.
 - A `MenuImportService` that takes a *specific* JSON structure of restaurants, menus, and menu items, and persists them to the database. Can be used by API endpoint, rake task, or other further automation.
+- An API endpoint (`POST /menus/import`) to trigger the import process, accepting either a JSON file upload or a raw JSON body.
 
 ### Data Model
 

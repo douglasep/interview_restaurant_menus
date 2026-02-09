@@ -9,4 +9,6 @@ Rails.application.routes.draw do
   resources :menus, only: [ :index, :show ] do
     resources :menu_items, only: [ :index ]
   end
+
+  post "menus/import", to: "menus/imports#create"
 end
