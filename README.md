@@ -252,6 +252,7 @@ Returns all items on a given menu (resolved through `menu_entries`). Responds wi
 ### What I Built
 
 - `MenuEntry` responsability expanded to include `price`, allowing the same `MenuItem` to have different prices on different `Menu`s.
+- A `MenuImportService` that takes a *specific* JSON structure of restaurants, menus, and menu items, and persists them to the database. Can be used by API endpoint, rake task, or other further automation.
 
 ### Data Model
 
@@ -301,3 +302,6 @@ Unique index on `[menu_id, menu_item_id]` prevents duplicate items on the same m
 - **Domain namin (MenuItem vs Dish)** - During this level, it became clear that MenuItem is somewhat overloaded as a domain concept. In practice, it represents a canonical dish offered by a restaurant (e.g. “Burger”), which can appear on multiple menus at different prices. A name like *Dish* or *MenuDish* might better reflect this responsibility.
 I chose not to rename the model to avoid unnecessary churn and to stay aligned with the assignment’s terminology, but in a real codebase I would validate the domain language with the team and consider renaming for clarity.
 - **Pricing** - Price is stored on `MenuEntry`, not on `MenuItem`. This allows the same dish to be priced differently across menus (e.g. lunch vs dinner)
+- **Import service** - The import logic is encapsulated in a dedicated service object (`MenuImportService`).
+- **Import service performance** - This is not seeking for performance, but rather separation of concerns and testability.
+- **Import service strictness** - It depends on a specific JSON structure, so it validates that structure and fails fast if it's not met
