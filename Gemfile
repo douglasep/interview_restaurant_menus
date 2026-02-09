@@ -61,6 +61,6 @@ end
 
 group :test do
   gem "rspec-rails", "~> 8.0"
-  gem "shoulda-matchers", "~> 6.0"
+  gem "shoulda-matchers", "~> 7.0"
   gem "database_cleaner-active_record", "~> 2.1"
 end
