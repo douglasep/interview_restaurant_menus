@@ -36,6 +36,7 @@ RSpec.describe "Menus", type: :request do
       aggregate_failures "menu attributes" do
         expect(returned_menu["id"]).to eq(menu.id)
         expect(returned_menu["name"]).to eq(menu.name)
+        expect(returned_menu["restaurant_id"]).to eq(menu.name)
       end
     end
   end

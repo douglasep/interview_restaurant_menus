@@ -1,4 +1,5 @@
 class MenuItem < ApplicationRecord
+  belongs_to :restaurant
   belongs_to :menu
 
   validates :name, presence: true

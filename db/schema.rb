@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_08_184844) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_09_004106) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -19,14 +19,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_08_184844) do
     t.bigint "menu_id", null: false
     t.string "name", null: false
     t.decimal "price", precision: 10, scale: 2, null: false
+    t.bigint "restaurant_id", null: false
     t.datetime "updated_at", null: false
     t.index ["menu_id"], name: "index_menu_items_on_menu_id"
+    t.index ["restaurant_id", "name"], name: "index_menu_items_on_restaurant_id_and_name", unique: true
+    t.index ["restaurant_id"], name: "index_menu_items_on_restaurant_id"
   end
 
   create_table "menus", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name", null: false
+    t.bigint "restaurant_id", null: false
     t.datetime "updated_at", null: false
+    t.index ["restaurant_id"], name: "index_menus_on_restaurant_id"
   end
 
   create_table "restaurants", force: :cascade do |t|
@@ -36,4 +41,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_08_184844) do
   end
 
   add_foreign_key "menu_items", "menus"
+  add_foreign_key "menu_items", "restaurants"
+  add_foreign_key "menus", "restaurants"
 end

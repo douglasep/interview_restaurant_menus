@@ -1,6 +1,7 @@
 FactoryBot.define do
   factory :menu_item do
     association :menu
+    association :restaurant
 
     name { Faker::Food.unique.dish }
     price { Faker::Commerce.price(range: 5.0..50.0) }
